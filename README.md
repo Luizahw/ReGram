@@ -1,42 +1,68 @@
-# Regram
+﻿# ReGram
 
-Aplicação educacional Regram, preparada com HTML5, CSS3, JavaScript, Node.js, Express e MySQL.
+Aplicação web educacional organizada em duas partes: interface estática em `frontend/` e API Node.js/Express em `backend/`.
 
-## Banco de dados
+## Estrutura
 
-Com o MySQL instalado e em execução, abra um terminal na pasta do projeto e execute o script:
-
-```bash
-mysql -u root -p < banco.sql
+```text
+ReGram/
+├── frontend/
+│   └── public/
+│       ├── index.html
+│       ├── css/style.css
+│       ├── js/app.js
+│       └── imagens/favicon.svg
+├── backend/
+│   ├── config/database.js
+│   ├── routes/usuariosRoutes.js
+│   ├── controllers/usuariosController.js
+│   ├── middlewares/authMiddleware.js
+│   ├── database/banco.sql
+│   ├── server.js
+│   ├── package.json
+│   ├── package-lock.json
+│   └── .env.example
+├── .gitignore
+└── README.md
 ```
 
-O comando solicitará a senha do usuário MySQL. O script cria o banco `socialgram` e suas tabelas. A restrição `CHECK` que impede seguir a si mesmo requer MySQL 8.0.16 ou superior.
+O Express serve `frontend/public` e mantém os endpoints atuais sob `/api/usuarios`.
 
-## Configuração e execução
+## Requisitos
 
-Instale as dependências:
+- Node.js e npm
+- MySQL para usar as rotas que consultam dados
+
+## Preparar e iniciar
+
+No terminal, a partir da raiz do repositório:
 
 ```bash
+cd backend
 npm install
 ```
 
-Copie `.env.example` para `.env` e configure os dados do MySQL:
+Copie `backend/.env.example` para `backend/.env` e configure os dados do seu MySQL e um valor privado para `JWT_SECRET`. O arquivo `.env` é ignorado pelo Git.
 
-```env
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=sua_senha_mysql
-DB_NAME=socialgram
-JWT_SECRET=
-PORT=3300
+Para criar o banco e suas tabelas, execute a partir da pasta `backend`:
+
+```bash
+mysql -u root -p < database/banco.sql
 ```
 
-Preencha `DB_PASSWORD` com a senha do seu usuário MySQL. `JWT_SECRET` permanece reservado para uso futuro. O `.env` é ignorado pelo Git.
-
-Inicie o servidor:
+Depois, inicie a aplicação:
 
 ```bash
 npm start
 ```
 
-Na inicialização, o servidor testa a conexão com o banco e só começa a atender requisições se a conexão funcionar. A rota `http://localhost:3300/` retorna uma mensagem JSON indicando que a API Regram está funcionando; `http://localhost:3300/index.html` exibe a página inicial.
+A aplicação fica em `http://localhost:3300`. O CSS, JavaScript e imagens são servidos em `/css/style.css`, `/js/app.js` e `/imagens/`. O servidor verifica a conexão MySQL ao iniciar; sem credenciais válidas, a interface ainda pode ser carregada, mas as rotas que dependem do banco não funcionarão.
+
+## Endpoints existentes
+
+- `POST /api/usuarios/cadastro`
+- `POST /api/usuarios/login`
+- `GET /api/usuarios/:id`
+- `PUT /api/usuarios/:id` (autenticado)
+- `GET /api/usuarios?busca=...`
+- `GET /api/usuarios/teste-protegido` (autenticado)

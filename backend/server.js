@@ -1,18 +1,19 @@
 const express = require('express');
 const path = require('path');
-require('dotenv').config();
+require('dotenv').config({ path: path.join(__dirname, '.env') });
 const { testConnection } = require('./config/database');
 const usuariosRoutes = require('./routes/usuariosRoutes');
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3300;
+const frontendPublicPath = path.join(__dirname, '..', 'frontend', 'public');
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, 'public'), { index: false }));
+app.use(express.static(frontendPublicPath, { index: false }));
 app.use('/api/usuarios', usuariosRoutes);
 
 app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  res.sendFile(path.join(frontendPublicPath, 'index.html'));
 });
 
 async function startServer() {
