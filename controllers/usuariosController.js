@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt');
+const jwt = require('jsonwebtoken');
 const { pool } = require('../config/database');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -60,4 +61,48 @@ async function cadastrarUsuario(req, res) {
   }
 }
 
-module.exports = { cadastrarUsuario };
+async function loginUsuario(req, res) {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const senha = typeof body.senha === 'string' ? body.senha : '';
+
+  if (!email || !senha) {
+    return res.status(400).json({ mensagem: 'E-mail e senha são obrigatórios.' });
+  }
+
+  if (!EMAIL_REGEX.test(email)) {
+    return res.status(400).json({ mensagem: 'Informe um e-mail válido.' });
+  }
+
+  if (!process.env.JWT_SECRET) {
+    return res.status(500).json({ mensagem: 'A autenticação não está configurada no servidor.' });
+  }
+
+  try {
+    const [usuarios] = await pool.execute(
+      'SELECT id_usuario, senha FROM usuarios WHERE email = ? LIMIT 1',
+      [email],
+    );
+    const usuario = usuarios[0];
+
+    if (!usuario || !(await bcrypt.compare(senha, usuario.senha))) {
+      return res.status(401).json({ mensagem: 'E-mail ou senha incorretos.' });
+    }
+
+    const token = jwt.sign(
+      { id_usuario: usuario.id_usuario },
+      process.env.JWT_SECRET,
+      { expiresIn: '1d' },
+    );
+
+    return res.status(200).json({
+      mensagem: 'Login realizado com sucesso.',
+      token,
+    });
+  } catch (error) {
+    console.error('Erro ao realizar login:', error.message);
+    return res.status(500).json({ mensagem: 'Não foi possível realizar o login.' });
+  }
+}
+
+module.exports = { cadastrarUsuario, loginUsuario };
