@@ -50,13 +50,13 @@ Para criar um banco novo e suas tabelas, execute a partir da pasta `backend`:
 mysql -u root -p < database/banco.sql
 ```
 
-Se o banco já contém usuários ou publicações, não execute uma instalação do zero. Selecione o banco configurado em `DB_NAME` e aplique somente as tabelas sociais ausentes:
+Se o banco já contém usuários ou publicações, não execute uma instalação do zero. O script `migracao-social.sql` usa o banco `Regram`, cria as tabelas ausentes e copia, sem apagar as originais, os dados das tabelas antigas `salvos` e `stories_visualizados` para `posts_salvos` e `visualizacoes_stories`:
 
 ```bash
-mysql -u root -p NOME_DO_BANCO < database/migracao-social.sql
+mysql -u root -p < database/migracao-social.sql
 ```
 
-A migração é aditiva: cria seguidores, stories, visualizações, salvos, conversas, mensagens e notificações com `CREATE TABLE IF NOT EXISTS`. Ela preserva as tabelas e os registros existentes. O diretório `frontend/public/uploads` é criado automaticamente quando o servidor inicia.
+A migração é aditiva e preserva as tabelas e os registros existentes. O diretório `frontend/public/uploads` é criado automaticamente quando o servidor inicia.
 
 Depois, inicie a aplicação:
 

@@ -18,7 +18,7 @@ async function listar(req, res) {
   await Promise.all(expired.map(story => removeFile(story.imagem)));
   const [rows] = await pool.execute(
     `SELECT s.id_story,s.id_usuario,s.imagem,s.data_criacao,s.expira_em,u.username,u.foto_perfil,
-      EXISTS(SELECT 1 FROM stories_visualizados v WHERE v.id_story=s.id_story AND v.id_usuario=?) visto
+      EXISTS(SELECT 1 FROM visualizacoes_stories v WHERE v.id_story=s.id_story AND v.id_usuario=?) visto
      FROM stories s JOIN usuarios u ON u.id_usuario=s.id_usuario
      WHERE s.expira_em>NOW() AND (s.id_usuario=? OR EXISTS(SELECT 1 FROM seguidores f WHERE f.id_seguidor=? AND f.id_seguindo=s.id_usuario))
      ORDER BY s.data_criacao ASC`, [user,user,user]);
@@ -36,7 +36,7 @@ async function visualizar(req, res) {
   const id = idFrom(req.params.id);
   if (!id) return res.status(400).json({ mensagem: 'Story inválido.' });
   const [result] = await pool.execute(
-    `INSERT INTO stories_visualizados(id_story,id_usuario)
+    `INSERT INTO visualizacoes_stories(id_story,id_usuario)
      SELECT id_story,? FROM stories WHERE id_story=? AND expira_em>NOW()
      ON DUPLICATE KEY UPDATE data_visualizacao=CURRENT_TIMESTAMP`, [req.usuario.id_usuario,id]);
   return result.affectedRows ? res.json({ visto: true }) : res.status(404).json({ mensagem: 'Story não encontrado ou expirado.' });

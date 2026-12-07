@@ -52,7 +52,7 @@ async function listarFeed(req, res) {
               (SELECT COUNT(*) FROM curtidas c WHERE c.id_post=p.id_post) AS quantidade_curtidas,
               (SELECT COUNT(*) FROM comentarios cm WHERE cm.id_post=p.id_post) AS quantidade_comentarios,
               EXISTS(SELECT 1 FROM curtidas cv WHERE cv.id_post=p.id_post AND cv.id_usuario=?) AS curtido,
-              EXISTS(SELECT 1 FROM salvos sv WHERE sv.id_post=p.id_post AND sv.id_usuario=?) AS salvo
+              EXISTS(SELECT 1 FROM posts_salvos sv WHERE sv.id_post=p.id_post AND sv.id_usuario=?) AS salvo
        FROM posts p JOIN usuarios u ON u.id_usuario=p.id_usuario
        ${explore ? '' : 'WHERE p.id_usuario=? OR EXISTS(SELECT 1 FROM seguidores s WHERE s.id_seguidor=? AND s.id_seguindo=p.id_usuario)'}
        ORDER BY p.data_publicacao DESC LIMIT 60`,
@@ -90,7 +90,7 @@ async function obterPost(req, res) {
       (SELECT COUNT(*) FROM curtidas c WHERE c.id_post=p.id_post) quantidade_curtidas,
       (SELECT COUNT(*) FROM comentarios cm WHERE cm.id_post=p.id_post) quantidade_comentarios,
       EXISTS(SELECT 1 FROM curtidas c WHERE c.id_post=p.id_post AND c.id_usuario=?) curtido,
-      EXISTS(SELECT 1 FROM salvos s WHERE s.id_post=p.id_post AND s.id_usuario=?) salvo
+      EXISTS(SELECT 1 FROM posts_salvos s WHERE s.id_post=p.id_post AND s.id_usuario=?) salvo
      FROM posts p JOIN usuarios u ON u.id_usuario=p.id_usuario WHERE p.id_post=?`, [user,user,postId]);
   return rows.length ? res.json(rows[0]) : res.status(404).json({ mensagem: 'Publicação não encontrada.' });
 }
@@ -119,7 +119,7 @@ async function listarSalvos(req, res) {
       (SELECT COUNT(*) FROM curtidas c WHERE c.id_post=p.id_post) quantidade_curtidas,
       (SELECT COUNT(*) FROM comentarios cm WHERE cm.id_post=p.id_post) quantidade_comentarios,
       EXISTS(SELECT 1 FROM curtidas c WHERE c.id_post=p.id_post AND c.id_usuario=?) curtido,1 salvo
-     FROM salvos s JOIN posts p ON p.id_post=s.id_post JOIN usuarios u ON u.id_usuario=p.id_usuario
+     FROM posts_salvos s JOIN posts p ON p.id_post=s.id_post JOIN usuarios u ON u.id_usuario=p.id_usuario
      WHERE s.id_usuario=? ORDER BY s.data_salvo DESC`, [req.usuario.id_usuario, req.usuario.id_usuario]);
   return res.json(rows);
 }
@@ -130,12 +130,12 @@ async function alternarSalvo(req, res) {
   const userId = req.usuario.id_usuario;
   const [post] = await pool.execute('SELECT id_post FROM posts WHERE id_post=?', [postId]);
   if (!post.length) return res.status(404).json({ mensagem: 'Publicação não encontrada.' });
-  const [saved] = await pool.execute('SELECT 1 FROM salvos WHERE id_usuario=? AND id_post=?', [userId, postId]);
+  const [saved] = await pool.execute('SELECT 1 FROM posts_salvos WHERE id_usuario=? AND id_post=?', [userId, postId]);
   if (saved.length) {
-    await pool.execute('DELETE FROM salvos WHERE id_usuario=? AND id_post=?', [userId, postId]);
+    await pool.execute('DELETE FROM posts_salvos WHERE id_usuario=? AND id_post=?', [userId, postId]);
     return res.json({ salvo: false });
   }
-  await pool.execute('INSERT IGNORE INTO salvos (id_usuario,id_post) VALUES (?,?)', [userId, postId]);
+  await pool.execute('INSERT IGNORE INTO posts_salvos (id_usuario,id_post) VALUES (?,?)', [userId, postId]);
   return res.json({ salvo: true });
 }
 
