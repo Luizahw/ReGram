@@ -7,6 +7,7 @@ const {
   buscarUsuarios,
 } = require('../controllers/usuariosController');
 const authMiddleware = require('../middlewares/authMiddleware');
+const { pool } = require('../config/database');
 
 const router = express.Router();
 
@@ -18,6 +19,17 @@ router.get('/teste-protegido', authMiddleware, (req, res) => {
     mensagem: 'Token válido. Rota protegida acessada com sucesso.',
     id_usuario: req.usuario.id_usuario,
   });
+});
+router.get('/me', authMiddleware, async (req, res) => {
+  try {
+    const [rows] = await pool.execute(
+      `SELECT u.id_usuario,u.nome,u.username,u.email,u.bio,u.foto_perfil,
+        (SELECT COUNT(*) FROM posts p WHERE p.id_usuario=u.id_usuario) quantidade_posts,
+        (SELECT COUNT(*) FROM seguidores s WHERE s.id_seguindo=u.id_usuario) quantidade_seguidores,
+        (SELECT COUNT(*) FROM seguidores s WHERE s.id_seguidor=u.id_usuario) quantidade_seguindo
+       FROM usuarios u WHERE u.id_usuario=?`, [req.usuario.id_usuario]);
+    return rows.length ? res.json(rows[0]) : res.status(404).json({ mensagem: 'Usuário não encontrado.' });
+  } catch (error) { return res.status(500).json({ mensagem: 'Não foi possível carregar o perfil.' }); }
 });
 router.get('/:id', obterPerfil);
 router.put('/:id', authMiddleware, atualizarPerfil);

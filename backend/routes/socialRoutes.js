@@ -1,0 +1,16 @@
+const express = require('express');
+const auth = require('../middlewares/authMiddleware');
+const controller = require('../controllers/socialController');
+const router = express.Router();
+router.use(auth);
+router.post('/posts/:id/curtida', controller.alternarCurtida);
+router.get('/posts/:id/comentarios', controller.listarComentarios);
+router.post('/posts/:id/comentarios', controller.criarComentario);
+router.put('/comentarios/:commentId', controller.editarComentario);
+router.delete('/comentarios/:commentId', controller.excluirComentario);
+router.post('/usuarios/:id/seguir', controller.alternarSeguimento);
+router.get('/usuarios/:id/estado', controller.estadoSeguimento);
+router.get('/usuarios/:id/:tipo', controller.listarRelacoes);
+router.get('/notificacoes', controller.listarNotificacoes);
+router.patch('/notificacoes/:id/lida', controller.marcarNotificacoes);
+module.exports = router;

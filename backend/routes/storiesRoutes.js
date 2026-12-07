@@ -1,0 +1,11 @@
+const express = require('express');
+const auth = require('../middlewares/authMiddleware');
+const { handleUpload } = require('../middlewares/uploadMiddleware');
+const controller = require('../controllers/storiesController');
+const router = express.Router();
+router.use(auth);
+router.get('/', controller.listar);
+router.post('/', handleUpload, controller.criar);
+router.post('/:id/visualizar', controller.visualizar);
+router.delete('/:id', controller.excluir);
+module.exports = router;

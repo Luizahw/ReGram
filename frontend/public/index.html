@@ -5,53 +5,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#fafafa">
     <meta name="description" content="ReGram: compartilhe seus momentos e acompanhe quem você gosta.">
-    <title>ReGram • Compartilhe seus momentos</title>
+    <title>ReGram</title>
     <link rel="icon" type="image/svg+xml" href="/imagens/favicon.svg">
     <link rel="stylesheet" href="/css/style.css">
+    <script src="/js/app.js" defer></script>
   </head>
   <body>
-    <main class="entry-layout">
-      <section class="phone-preview" aria-label="Prévia do feed ReGram">
-        <div class="phone-frame">
-          <div class="phone-screen">
-            <header class="phone-header"><span class="wordmark">ReGram</span><span class="header-action" aria-hidden="true">♡</span></header>
-            <div class="stories" aria-label="Stories">
-              <div class="story"><span class="avatar avatar-one"></span><span>seu story</span></div>
-              <div class="story"><span class="avatar avatar-two"></span><span>marina.luz</span></div>
-              <div class="story"><span class="avatar avatar-three"></span><span>caio.jpg</span></div>
-              <div class="story"><span class="avatar avatar-four"></span><span>bia.moraes</span></div>
-            </div>
-            <article class="post-preview">
-              <header class="post-header"><span class="avatar avatar-two"></span><strong>marina.luz</strong><span class="more" aria-hidden="true">···</span></header>
-              <div class="post-image" role="img" aria-label="Paisagem ilustrada com céu azul, montanhas e sol"><span class="sun"></span><span class="mountain mountain-back"></span><span class="mountain mountain-front"></span><span class="field"></span></div>
-              <div class="post-actions" aria-hidden="true"><span>♡</span><span>◯</span><span>↗</span><span class="bookmark">⌑</span></div>
-              <p class="likes"><strong>284 curtidas</strong></p>
-              <p class="caption"><strong>marina.luz</strong> um lugar pra respirar 🌿</p>
-              <p class="comments">Ver todos os 18 comentários</p>
-            </article>
-            <nav class="phone-nav" aria-hidden="true"><span>⌂</span><span>⌕</span><span>＋</span><span>♡</span><span class="mini-avatar"></span></nav>
-          </div>
-        </div>
-      </section>
-
-      <section class="access-column" aria-label="Acesso ao ReGram">
-        <div class="access-card">
-          <a class="wordmark brand" href="/" aria-label="ReGram, página inicial">ReGram</a>
-          <form class="login-form" action="#" aria-label="Entrar no ReGram">
-            <label class="visually-hidden" for="identity">E-mail ou nome de usuário</label>
-            <input id="identity" name="identity" type="text" placeholder="E-mail ou nome de usuário" autocomplete="username">
-            <label class="visually-hidden" for="password">Senha</label>
-            <input id="password" name="password" type="password" placeholder="Senha" autocomplete="current-password">
-            <button class="login-button" type="button">Entrar</button>
+    <section id="auth-view" class="auth-view" aria-label="Acesso ao ReGram">
+      <div class="auth-preview" aria-hidden="true"><span class="wordmark">ReGram</span><div class="preview-photo"><i></i><b></b></div><p>Momentos do seu jeito.</p></div>
+      <div class="auth-column">
+        <section class="auth-card">
+          <a class="wordmark auth-brand" href="/">ReGram</a>
+          <form id="login-form" class="form-stack">
+            <label class="visually-hidden" for="login-email">E-mail</label><input id="login-email" name="email" type="email" placeholder="E-mail" autocomplete="email" required>
+            <label class="visually-hidden" for="login-password">Senha</label><input id="login-password" name="senha" type="password" placeholder="Senha" autocomplete="current-password" required>
+            <button class="primary-button" type="submit">Entrar</button>
+            <p class="form-message" id="login-message" role="status"></p>
           </form>
-          <div class="divider"><span></span><small>OU</small><span></span></div>
-          <a class="forgot-link" href="#ajuda">Esqueceu a senha?</a>
-        </div>
-        <div class="signup-card">Não tem uma conta? <a href="#cadastro">Cadastre-se</a></div>
-        <p class="app-note">Compartilhe seus momentos. Encontre sua comunidade.</p>
-      </section>
-    </main>
-    <footer class="site-footer"><span>ReGram</span><a id="ajuda" href="#ajuda">Ajuda</a><span>© 2026 ReGram</span></footer>
-    <script src="/js/app.js" defer></script>
+          <div class="separator"><span>OU</span></div>
+          <button class="text-button" type="button" data-action="forgot">Esqueceu a senha?</button>
+        </section>
+        <section class="auth-switch">Não tem uma conta? <button class="link-button" type="button" data-action="show-signup">Cadastre-se</button></section>
+        <p class="auth-footer">Compartilhe seus momentos. Encontre sua comunidade.</p>
+      </div>
+    </section>
+
+    <section id="app-view" class="app-view is-hidden">
+      <aside class="sidebar">
+        <a class="wordmark sidebar-brand" href="#inicio" data-view="home">ReGram</a>
+        <nav class="main-nav" aria-label="Navegação principal">
+          <button data-view="home"><span class="nav-icon">⌂</span>Início</button>
+          <button data-view="search"><span class="nav-icon">⌕</span>Pesquisa</button>
+          <button data-view="explore"><span class="nav-icon">▦</span>Explorar</button>
+          <button data-view="messages"><span class="nav-icon">↗</span>Mensagens</button>
+          <button data-view="notifications"><span class="nav-icon">♡</span>Notificações</button>
+          <button data-action="create-post"><span class="nav-icon">＋</span>Criar</button>
+          <button data-view="profile"><span class="nav-icon nav-profile" id="nav-avatar"></span>Perfil</button>
+        </nav>
+        <button class="logout-button" data-action="logout">Sair</button>
+      </aside>
+      <nav class="mobile-nav" aria-label="Navegação móvel">
+        <button data-view="home" aria-label="Início">⌂</button><button data-view="explore" aria-label="Explorar">▦</button><button data-action="create-post" aria-label="Criar">＋</button><button data-view="notifications" aria-label="Notificações">♡</button><button data-view="profile" aria-label="Perfil"><span class="nav-profile" id="mobile-avatar"></span></button>
+      </nav>
+      <main id="main-content" class="main-content" tabindex="-1"></main>
+      <aside id="right-rail" class="right-rail"></aside>
+    </section>
+
+    <dialog id="signup-dialog" class="dialog">
+      <button class="dialog-close" type="button" data-action="close-dialog" aria-label="Fechar">×</button>
+      <a class="wordmark auth-brand" href="/">ReGram</a><h1>Crie sua conta</h1>
+      <form id="signup-form" class="form-stack">
+        <input name="nome" placeholder="Nome completo" maxlength="120" required>
+        <input name="username" placeholder="Nome de usuário" maxlength="30" required>
+        <input name="email" type="email" placeholder="E-mail" maxlength="255" required>
+        <input name="senha" type="password" placeholder="Senha (mínimo 6 caracteres)" minlength="6" required>
+        <button class="primary-button" type="submit">Cadastrar</button><p class="form-message" id="signup-message" role="status"></p>
+      </form>
+    </dialog>
+    <dialog id="compose-dialog" class="dialog"><button class="dialog-close" type="button" data-action="close-dialog" aria-label="Fechar">×</button><h2 id="compose-title">Nova publicação</h2><form id="compose-form" class="form-stack"><input name="imagem" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required><textarea name="legenda" maxlength="2200" placeholder="Escreva uma legenda..."></textarea><button class="primary-button" type="submit">Compartilhar</button><p class="form-message" id="compose-message" role="status"></p></form></dialog>
+    <dialog id="story-dialog" class="dialog"><button class="dialog-close" type="button" data-action="close-dialog" aria-label="Fechar">×</button><h2>Novo story</h2><form id="story-form" class="form-stack"><input name="imagem" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required><button class="primary-button" type="submit">Publicar por 24 horas</button><p class="form-message" id="story-message" role="status"></p></form></dialog>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </body>
 </html>

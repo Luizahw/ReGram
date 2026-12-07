@@ -1,0 +1,10 @@
+const express = require('express');
+const auth = require('../middlewares/authMiddleware');
+const controller = require('../controllers/messagesController');
+const router = express.Router();
+router.use(auth);
+router.get('/', controller.listar);
+router.post('/', controller.iniciar);
+router.get('/:id', controller.listarMensagens);
+router.post('/:id', controller.enviar);
+module.exports = router;

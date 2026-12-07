@@ -1,0 +1,14 @@
+const express = require('express');
+const auth = require('../middlewares/authMiddleware');
+const { handleUpload } = require('../middlewares/uploadMiddleware');
+const controller = require('../controllers/postsController');
+const router = express.Router();
+router.use(auth);
+router.get('/', controller.listarFeed);
+router.post('/', handleUpload, controller.criarPost);
+router.get('/salvos', controller.listarSalvos);
+router.get('/usuario/:id', controller.listarPerfilPosts);
+router.put('/:id', controller.editarPost);
+router.delete('/:id', controller.excluirPost);
+router.post('/:id/salvar', controller.alternarSalvo);
+module.exports = router;
