@@ -19,8 +19,8 @@ async function alternarCurtida(req, res) {
       await pool.execute('DELETE FROM curtidas WHERE id_usuario=? AND id_post=?', [userId, postId]);
       curtido = false;
     } else {
-      await pool.execute('INSERT IGNORE INTO curtidas (id_usuario,id_post) VALUES (?,?)', [userId, postId]);
-      if (Number(posts[0].id_usuario) !== Number(userId)) {
+      const [insert] = await pool.execute('INSERT IGNORE INTO curtidas (id_usuario,id_post) VALUES (?,?)', [userId, postId]);
+      if (insert.affectedRows && Number(posts[0].id_usuario) !== Number(userId)) {
         await pool.execute("INSERT INTO notificacoes (id_usuario,id_ator,tipo,id_post) VALUES (?,?,'curtida',?)", [posts[0].id_usuario, userId, postId]);
       }
       curtido = true;
@@ -82,8 +82,8 @@ async function alternarSeguimento(req, res) {
     await pool.execute('DELETE FROM seguidores WHERE id_seguidor=? AND id_seguindo=?', [actor, target]);
     return res.json({ seguindo: false });
   }
-  await pool.execute('INSERT IGNORE INTO seguidores (id_seguidor,id_seguindo) VALUES (?,?)', [actor, target]);
-  await pool.execute("INSERT INTO notificacoes (id_usuario,id_ator,tipo) VALUES (?,?,'seguidor')", [target, actor]);
+  const [insert] = await pool.execute('INSERT IGNORE INTO seguidores (id_seguidor,id_seguindo) VALUES (?,?)', [actor, target]);
+  if (insert.affectedRows) await pool.execute("INSERT INTO notificacoes (id_usuario,id_ator,tipo) VALUES (?,?,'seguidor')", [target, actor]);
   return res.json({ seguindo: true });
 }
 

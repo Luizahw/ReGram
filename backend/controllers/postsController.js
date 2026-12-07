@@ -81,6 +81,20 @@ async function listarPerfilPosts(req, res) {
   } catch (error) { return res.status(500).json({ mensagem: 'Não foi possível carregar as publicações.' }); }
 }
 
+async function obterPost(req, res) {
+  const postId = idFrom(req.params.id);
+  if (!postId) return res.status(400).json({ mensagem: 'Publicação inválida.' });
+  const user = req.usuario.id_usuario;
+  const [rows] = await pool.execute(
+    `SELECT p.id_post,p.id_usuario,p.legenda,p.imagem,p.data_publicacao,u.username,u.nome,u.foto_perfil,
+      (SELECT COUNT(*) FROM curtidas c WHERE c.id_post=p.id_post) quantidade_curtidas,
+      (SELECT COUNT(*) FROM comentarios cm WHERE cm.id_post=p.id_post) quantidade_comentarios,
+      EXISTS(SELECT 1 FROM curtidas c WHERE c.id_post=p.id_post AND c.id_usuario=?) curtido,
+      EXISTS(SELECT 1 FROM salvos s WHERE s.id_post=p.id_post AND s.id_usuario=?) salvo
+     FROM posts p JOIN usuarios u ON u.id_usuario=p.id_usuario WHERE p.id_post=?`, [user,user,postId]);
+  return rows.length ? res.json(rows[0]) : res.status(404).json({ mensagem: 'Publicação não encontrada.' });
+}
+
 async function editarPost(req, res) {
   const postId = idFrom(req.params.id);
   const legenda = typeof req.body.legenda === 'string' ? req.body.legenda.trim() : null;
@@ -125,4 +139,4 @@ async function alternarSalvo(req, res) {
   return res.json({ salvo: true });
 }
 
-module.exports = { criarPost, listarFeed, listarPerfilPosts, editarPost, excluirPost, listarSalvos, alternarSalvo };
+module.exports = { criarPost, listarFeed, listarPerfilPosts, obterPost, editarPost, excluirPost, listarSalvos, alternarSalvo };

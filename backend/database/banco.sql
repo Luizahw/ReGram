@@ -85,7 +85,7 @@ CREATE TABLE IF NOT EXISTS stories (
   id_usuario INT UNSIGNED NOT NULL,
   imagem VARCHAR(2048) NOT NULL,
   data_criacao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  expira_em TIMESTAMP NOT NULL DEFAULT (CURRENT_TIMESTAMP + INTERVAL 24 HOUR),
+  expira_em TIMESTAMP NOT NULL,
   PRIMARY KEY (id_story), KEY idx_stories_expira (expira_em), KEY idx_stories_usuario (id_usuario),
   CONSTRAINT fk_stories_usuario FOREIGN KEY (id_usuario) REFERENCES usuarios(id_usuario) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;

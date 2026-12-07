@@ -13,6 +13,9 @@ async function removeFile(url) {
 }
 async function listar(req, res) {
   const user = req.usuario.id_usuario;
+  const [expired] = await pool.execute('SELECT imagem FROM stories WHERE expira_em<=NOW()');
+  await pool.execute('DELETE FROM stories WHERE expira_em<=NOW()');
+  await Promise.all(expired.map(story => removeFile(story.imagem)));
   const [rows] = await pool.execute(
     `SELECT s.id_story,s.id_usuario,s.imagem,s.data_criacao,s.expira_em,u.username,u.foto_perfil,
       EXISTS(SELECT 1 FROM stories_visualizados v WHERE v.id_story=s.id_story AND v.id_usuario=?) visto

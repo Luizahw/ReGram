@@ -8,6 +8,7 @@ router.get('/', controller.listarFeed);
 router.post('/', handleUpload, controller.criarPost);
 router.get('/salvos', controller.listarSalvos);
 router.get('/usuario/:id', controller.listarPerfilPosts);
+router.get('/:id', controller.obterPost);
 router.put('/:id', controller.editarPost);
 router.delete('/:id', controller.excluirPost);
 router.post('/:id/salvar', controller.alternarSalvo);
