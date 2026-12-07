@@ -1,74 +1,57 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
   <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#fbf8fc">
-    <meta name="description" content="ReGram: um espaÃ§o leve para se conectar e compartilhar ideias.">
-    <title>ReGram â€” conecte-se e compartilhe</title>
+    <meta name="theme-color" content="#fafafa">
+    <meta name="description" content="ReGram: compartilhe seus momentos e acompanhe quem você gosta.">
+    <title>ReGram • Compartilhe seus momentos</title>
     <link rel="icon" type="image/svg+xml" href="/imagens/favicon.svg">
     <link rel="stylesheet" href="/css/style.css">
   </head>
   <body>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="ReGram, pÃ¡gina inicial">
-        <span class="brand-mark" aria-hidden="true">R</span>
-        <span>ReGram</span>
-      </a>
-      <nav class="top-nav" aria-label="NavegaÃ§Ã£o principal">
-        <a class="nav-link" href="#sobre">Sobre</a>
-        <a class="button button-small button-outline" href="#entrar">Entrar</a>
-      </nav>
-    </header>
-
-    <main id="inicio" class="page-shell">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow"><span class="eyebrow-dot"></span> Um espaÃ§o feito para compartilhar</p>
-          <h1 id="hero-title">Conecte-se.<br>Compartilhe.<br><span>Inspire.</span></h1>
-          <p class="hero-description">
-            Suas ideias, seus momentos, seu jeito de ver o mundo. Encontre inspiraÃ§Ã£o
-            e fique perto de quem faz parte da sua histÃ³ria.
-          </p>
-          <div class="hero-actions" id="entrar">
-            <a class="button button-primary" href="#entrar">Entrar <span aria-hidden="true">â†’</span></a>
-            <a class="button button-secondary" id="criar-conta" href="#criar-conta">Criar conta</a>
+    <main class="entry-layout">
+      <section class="phone-preview" aria-label="Prévia do feed ReGram">
+        <div class="phone-frame">
+          <div class="phone-screen">
+            <header class="phone-header"><span class="wordmark">ReGram</span><span class="header-action" aria-hidden="true">♡</span></header>
+            <div class="stories" aria-label="Stories">
+              <div class="story"><span class="avatar avatar-one"></span><span>seu story</span></div>
+              <div class="story"><span class="avatar avatar-two"></span><span>marina.luz</span></div>
+              <div class="story"><span class="avatar avatar-three"></span><span>caio.jpg</span></div>
+              <div class="story"><span class="avatar avatar-four"></span><span>bia.moraes</span></div>
+            </div>
+            <article class="post-preview">
+              <header class="post-header"><span class="avatar avatar-two"></span><strong>marina.luz</strong><span class="more" aria-hidden="true">···</span></header>
+              <div class="post-image" role="img" aria-label="Paisagem ilustrada com céu azul, montanhas e sol"><span class="sun"></span><span class="mountain mountain-back"></span><span class="mountain mountain-front"></span><span class="field"></span></div>
+              <div class="post-actions" aria-hidden="true"><span>♡</span><span>◯</span><span>↗</span><span class="bookmark">⌑</span></div>
+              <p class="likes"><strong>284 curtidas</strong></p>
+              <p class="caption"><strong>marina.luz</strong> um lugar pra respirar 🌿</p>
+              <p class="comments">Ver todos os 18 comentários</p>
+            </article>
+            <nav class="phone-nav" aria-hidden="true"><span>⌂</span><span>⌕</span><span>＋</span><span>♡</span><span class="mini-avatar"></span></nav>
           </div>
-          <p class="hero-note">Um cantinho para boas ideias encontrarem companhia.</p>
-        </div>
-
-        <div class="hero-art" aria-hidden="true">
-          <div class="art-orbit orbit-one"></div>
-          <div class="art-orbit orbit-two"></div>
-          <div class="art-sun"></div>
-          <div class="art-card art-card-main">
-            <span class="art-card-kicker">SEU ESPAÃ‡O</span>
-            <span class="art-card-title">Ideias ganham vida<br>quando sÃ£o compartilhadas.</span>
-            <span class="art-card-signature"><span class="signature-dot"></span> Feito para vocÃª</span>
-          </div>
-          <div class="art-card art-card-note" aria-hidden="true">
-            <span class="note-star">âœ³</span>
-            <span>um pouco<br>de cor no<br>seu dia</span>
-          </div>
-          <div class="art-sticker" aria-hidden="true">R<span>+</span></div>
-          <span class="art-spark spark-one" aria-hidden="true">âœ³</span>
-          <span class="art-spark spark-two" aria-hidden="true">âœ¦</span>
         </div>
       </section>
 
-      <section class="intro-strip" id="sobre" aria-label="Sobre o ReGram">
-        <span class="strip-mark" aria-hidden="true">âœ³</span>
-        <p><strong>Seu olhar tem lugar aqui.</strong> Descubra, compartilhe e faÃ§a novas conexÃµes no seu ritmo.</p>
-        <span class="strip-decoration" aria-hidden="true">ReGram <span>â€¢</span> 01</span>
+      <section class="access-column" aria-label="Acesso ao ReGram">
+        <div class="access-card">
+          <a class="wordmark brand" href="/" aria-label="ReGram, página inicial">ReGram</a>
+          <form class="login-form" action="#" aria-label="Entrar no ReGram">
+            <label class="visually-hidden" for="identity">E-mail ou nome de usuário</label>
+            <input id="identity" name="identity" type="text" placeholder="E-mail ou nome de usuário" autocomplete="username">
+            <label class="visually-hidden" for="password">Senha</label>
+            <input id="password" name="password" type="password" placeholder="Senha" autocomplete="current-password">
+            <button class="login-button" type="button">Entrar</button>
+          </form>
+          <div class="divider"><span></span><small>OU</small><span></span></div>
+          <a class="forgot-link" href="#ajuda">Esqueceu a senha?</a>
+        </div>
+        <div class="signup-card">Não tem uma conta? <a href="#cadastro">Cadastre-se</a></div>
+        <p class="app-note">Compartilhe seus momentos. Encontre sua comunidade.</p>
       </section>
     </main>
-
-    <footer class="site-footer">
-      <span>ReGram</span>
-      <span>Compartilhe o que inspira.</span>
-    </footer>
-
+    <footer class="site-footer"><span>ReGram</span><a id="ajuda" href="#ajuda">Ajuda</a><span>© 2026 ReGram</span></footer>
     <script src="/js/app.js" defer></script>
   </body>
 </html>
-
