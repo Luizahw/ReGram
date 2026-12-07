@@ -3,8 +3,14 @@ const state = { token: localStorage.getItem('regram_token'), me: null, view: 'ho
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const asArray = value => Array.isArray(value) ? value : [];
+let profilePhotoPreviewUrl = null;
 const escapeHtml = (value = '') => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-const image = (url, name = '') => url ? `<img class="avatar-img" src="${escapeHtml(url)}" alt="">` : `<span class="avatar-fallback">${escapeHtml((name || '?').slice(0, 1).toUpperCase())}</span>`;
+const image = (url, name = '', userId = null) => {
+  const currentAvatar = state.me && Number(userId) === Number(state.me.id_usuario) ? ' current-avatar' : '';
+  return url
+    ? `<img class="avatar-img${currentAvatar}" src="${escapeHtml(url)}" alt="">`
+    : `<span class="avatar-fallback${currentAvatar}">${escapeHtml((name || '?').slice(0, 1).toUpperCase())}</span>`;
+};
 const dateLabel = value => new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
 const toast = message => { const el = $('#toast'); el.textContent = message; el.classList.add('visible'); clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.remove('visible'), 2800); };
 
@@ -26,7 +32,16 @@ function signOut(showMessage = true) {
   if (showMessage) toast('Você saiu da sua conta.');
 }
 function initials(user = state.me) { return (user?.nome || user?.username || 'R').slice(0, 1).toUpperCase(); }
-function setAvatar(el, user) { if (el) el.innerHTML = user?.foto_perfil ? image(user.foto_perfil, user.username) : `<span class="avatar-fallback">${escapeHtml((user?.nome || user?.username || 'R').slice(0,1).toUpperCase())}</span>`; }
+function setAvatar(el, user) { if (el) el.innerHTML = image(user?.foto_perfil, user?.username || user?.nome, user?.id_usuario); }
+function refreshCurrentAvatars() {
+  $$('.current-avatar').forEach(avatar => {
+    const template = document.createElement('template');
+    template.innerHTML = image(state.me?.foto_perfil, state.me?.username || state.me?.nome, state.me?.id_usuario);
+    avatar.replaceWith(template.content.firstElementChild);
+  });
+  setAvatar($('#nav-avatar'), state.me);
+  setAvatar($('#mobile-avatar'), state.me);
+}
 async function enterApp(token) {
   state.token = token; localStorage.setItem('regram_token', token);
   try {
@@ -74,16 +89,16 @@ async function renderHome(main, rail) {
   const users = asArray(usersResponse);
   state.posts = posts; state.stories = stories;
   main.className = 'main-content feed-column';
-  main.innerHTML = `<section class="stories-row">${stories.map(story => `<button class="story-button" data-story="${story.id_story}">${image(story.foto_perfil, story.username)}<span class="story-name">${escapeHtml(story.username)}</span>${story.visto ? '' : '<i class="story-unseen"></i>'}</button>`).join('')}<button class="story-button own-story" data-action="create-story"><span class="story-add">＋</span><span class="story-name">Seu story</span></button></section><div class="feed-list">${posts.length ? posts.map(renderPost).join('') : '<section class="empty-state"><h2>Seu feed começa aqui</h2><p>Pesquise pessoas e siga contas para acompanhar as publicações delas.</p><button class="secondary-button" data-view="search">Encontrar pessoas</button></section>'}</div>`;
+  main.innerHTML = `<section class="stories-row">${stories.map(story => `<button class="story-button" data-story="${story.id_story}">${image(story.foto_perfil, story.username, story.id_usuario)}<span class="story-name">${escapeHtml(story.username)}</span>${story.visto ? '' : '<i class="story-unseen"></i>'}</button>`).join('')}<button class="story-button own-story" data-action="create-story"><span class="story-add">＋</span><span class="story-name">Seu story</span></button></section><div class="feed-list">${posts.length ? posts.map(renderPost).join('') : '<section class="empty-state"><h2>Seu feed começa aqui</h2><p>Pesquise pessoas e siga contas para acompanhar as publicações delas.</p><button class="secondary-button" data-view="search">Encontrar pessoas</button></section>'}</div>`;
   const candidates = users.filter(user => Number(user.id_usuario) !== Number(state.me.id_usuario)).slice(0, 20);
   const followStates = await Promise.all(candidates.map(user => api(`/social/usuarios/${user.id_usuario}/estado`)));
   const suggestions = candidates.filter((_user, index) => !followStates[index]?.seguindo).slice(0, 5);
-  rail.innerHTML = `<div class="current-user">${image(state.me.foto_perfil,state.me.username)}<div><strong>${escapeHtml(state.me.username)}</strong><small>${escapeHtml(state.me.nome)}</small></div><button class="link-button" data-view="profile">Perfil</button></div><div class="suggestions-head"><strong>Sugestões para você</strong><button class="link-button" data-view="search">Ver todas</button></div>${suggestions.length ? suggestions.map(user => `<div class="suggestion">${image(user.foto_perfil,user.username)}<div><strong>${escapeHtml(user.username)}</strong><small>Da comunidade ReGram</small></div><button class="link-button" data-follow="${user.id_usuario}">Seguir</button></div>`).join('') : '<p class="suggestions-empty">Não há sugestões novas agora.</p>'}<button class="rail-link" data-view="saved">Publicações salvas</button>`;
+  rail.innerHTML = `<div class="current-user">${image(state.me.foto_perfil,state.me.username,state.me.id_usuario)}<div><strong>${escapeHtml(state.me.username)}</strong><small>${escapeHtml(state.me.nome)}</small></div><button class="link-button" data-view="profile">Perfil</button></div><div class="suggestions-head"><strong>Sugestões para você</strong><button class="link-button" data-view="search">Ver todas</button></div>${suggestions.length ? suggestions.map(user => `<div class="suggestion">${image(user.foto_perfil,user.username,user.id_usuario)}<div><strong>${escapeHtml(user.username)}</strong><small>Da comunidade ReGram</small></div><button class="link-button" data-follow="${user.id_usuario}">Seguir</button></div>`).join('') : '<p class="suggestions-empty">Não há sugestões novas agora.</p>'}<button class="rail-link" data-view="saved">Publicações salvas</button>`;
 }
 
 function renderPost(post) {
   const owned = Number(post.id_usuario) === Number(state.me.id_usuario);
-  return `<article class="post-card" data-post="${post.id_post}"><header class="post-top"><button class="user-link" data-profile="${post.id_usuario}">${image(post.foto_perfil,post.username)}<strong>${escapeHtml(post.username)}</strong></button><time>${dateLabel(post.data_publicacao)}</time>${owned ? `<button class="icon-button" data-edit-post="${post.id_post}" aria-label="Editar legenda">···</button><button class="subtle-button danger-text" data-delete-post="${post.id_post}">Excluir</button>` : ''}</header><img class="post-media" src="${escapeHtml(post.imagem)}" alt="Publicação de ${escapeHtml(post.username)}" loading="lazy"><div class="post-body"><div class="post-actions"><button class="icon-button ${Number(post.curtido) ? 'liked' : ''}" data-like="${post.id_post}" aria-label="Curtir">${Number(post.curtido) ? '♥' : '♡'}</button><button class="icon-button" data-comments="${post.id_post}" aria-label="Comentários">◯</button><button class="icon-button" data-share="${post.id_post}" aria-label="Copiar link">↗</button><button class="icon-button save-button ${Number(post.salvo) ? 'saved' : ''}" data-save="${post.id_post}" aria-label="Salvar">${Number(post.salvo) ? '▣' : '⌑'}</button></div><strong class="like-count" data-like-count="${post.id_post}">${Number(post.quantidade_curtidas)} curtidas</strong>${post.legenda ? `<p class="post-caption"><strong>${escapeHtml(post.username)}</strong> ${escapeHtml(post.legenda)}</p>` : ''}<button class="subtle-button" data-comments="${post.id_post}">Ver comentários (${Number(post.quantidade_comentarios)})</button><div class="comment-area" data-comment-area="${post.id_post}"></div><form class="comment-form" data-comment-form="${post.id_post}"><input name="comentario" maxlength="1000" placeholder="Adicione um comentário…" required><button class="link-button" type="submit">Publicar</button></form></div></article>`;
+  return `<article class="post-card" data-post="${post.id_post}"><header class="post-top"><button class="user-link" data-profile="${post.id_usuario}">${image(post.foto_perfil,post.username,post.id_usuario)}<strong>${escapeHtml(post.username)}</strong></button><time>${dateLabel(post.data_publicacao)}</time>${owned ? `<button class="icon-button" data-edit-post="${post.id_post}" aria-label="Editar legenda">···</button><button class="subtle-button danger-text" data-delete-post="${post.id_post}">Excluir</button>` : ''}</header><img class="post-media" src="${escapeHtml(post.imagem)}" alt="Publicação de ${escapeHtml(post.username)}" loading="lazy"><div class="post-body"><div class="post-actions"><button class="icon-button ${Number(post.curtido) ? 'liked' : ''}" data-like="${post.id_post}" aria-label="Curtir">${Number(post.curtido) ? '♥' : '♡'}</button><button class="icon-button" data-comments="${post.id_post}" aria-label="Comentários">◯</button><button class="icon-button" data-share="${post.id_post}" aria-label="Copiar link">↗</button><button class="icon-button save-button ${Number(post.salvo) ? 'saved' : ''}" data-save="${post.id_post}" aria-label="Salvar">${Number(post.salvo) ? '▣' : '⌑'}</button></div><strong class="like-count" data-like-count="${post.id_post}">${Number(post.quantidade_curtidas)} curtidas</strong>${post.legenda ? `<p class="post-caption"><strong>${escapeHtml(post.username)}</strong> ${escapeHtml(post.legenda)}</p>` : ''}<button class="subtle-button" data-comments="${post.id_post}">Ver comentários (${Number(post.quantidade_comentarios)})</button><div class="comment-area" data-comment-area="${post.id_post}"></div><form class="comment-form" data-comment-form="${post.id_post}"><input name="comentario" maxlength="1000" placeholder="Adicione um comentário…" required><button class="link-button" type="submit">Publicar</button></form></div></article>`;
 }
 
 async function renderExplore(main) {
@@ -92,7 +107,7 @@ async function renderExplore(main) {
 }
 function renderSearch(main) {
   main.className = 'main-content search-page'; main.innerHTML = '<header class="page-heading"><h1>Pesquisa</h1></header><form id="search-form" class="search-form"><input name="busca" placeholder="Pesquise pessoas por nome ou usuário" maxlength="100"><button class="primary-button">Pesquisar</button></form><div id="search-results"></div>';
-  $('#search-form').addEventListener('submit', async event => { event.preventDefault(); const term = new FormData(event.currentTarget).get('busca'); const users = asArray(await api(`/usuarios?busca=${encodeURIComponent(term)}`)); $('#search-results').innerHTML = users.map(user => `<article class="user-result">${image(user.foto_perfil,user.username)}<button class="user-result-name" data-profile="${user.id_usuario}"><strong>${escapeHtml(user.username)}</strong><span>${escapeHtml(user.nome)}</span></button>${Number(user.id_usuario) !== Number(state.me.id_usuario) ? `<button class="secondary-button" data-follow="${user.id_usuario}">Seguir</button><button class="subtle-button" data-message-user="${user.id_usuario}">Mensagem</button>` : ''}</article>`).join('') || '<p class="empty-state">Nenhuma pessoa encontrada.</p>'; });
+  $('#search-form').addEventListener('submit', async event => { event.preventDefault(); const term = new FormData(event.currentTarget).get('busca'); const users = asArray(await api(`/usuarios?busca=${encodeURIComponent(term)}`)); $('#search-results').innerHTML = users.map(user => `<article class="user-result">${image(user.foto_perfil,user.username,user.id_usuario)}<button class="user-result-name" data-profile="${user.id_usuario}"><strong>${escapeHtml(user.username)}</strong><span>${escapeHtml(user.nome)}</span></button>${Number(user.id_usuario) !== Number(state.me.id_usuario) ? `<button class="secondary-button" data-follow="${user.id_usuario}">Seguir</button><button class="subtle-button" data-message-user="${user.id_usuario}">Mensagem</button>` : ''}</article>`).join('') || '<p class="empty-state">Nenhuma pessoa encontrada.</p>'; });
 }
 async function renderProfile(main, id) {
   const [user, postsResponse] = await Promise.all([api(`/usuarios/${id}`), api(`/posts/usuario/${id}`)]);
@@ -104,7 +119,10 @@ async function renderProfile(main, id) {
   const following = asArray(followingResponse);
   main.className = 'main-content profile-page';
   const relation = own ? { seguindo: false } : await api(`/social/usuarios/${id}/estado`);
-  main.innerHTML = `<header class="profile-header">${image(user.foto_perfil,user.username)}<div class="profile-info"><div class="profile-title"><h1>${escapeHtml(user.username)}</h1>${own ? '<button class="secondary-button" data-action="edit-profile">Editar perfil</button><button class="secondary-button" data-view="saved">Salvos</button><button class="subtle-button" data-action="logout">Sair</button>' : `<button class="primary-button" data-follow="${id}">${relation.seguindo ? 'Deixar de seguir' : 'Seguir'}</button><button class="secondary-button" data-message-user="${id}">Mensagem</button>`}</div><div class="profile-stats"><span><strong>${posts.length}</strong> publicações</span><button data-relations="seguidores:${id}"><strong>${followers.length}</strong> seguidores</button><button data-relations="seguindo:${id}"><strong>${following.length}</strong> seguindo</button></div><strong>${escapeHtml(user.nome)}</strong><p>${escapeHtml(user.bio || '')}</p></div></header><div class="profile-grid">${posts.map(post => `<button class="explore-tile" data-open-post="${post.id_post}"><img src="${escapeHtml(post.imagem)}" alt="Publicação" loading="lazy"><span>♡ ${Number(post.quantidade_curtidas)}　◯ ${Number(post.quantidade_comentarios)}</span></button>`).join('')}</div>${posts.length ? '' : '<p class="empty-state">Nenhuma publicação ainda.</p>'}`;
+  const profileAvatar = own
+    ? `<button class="profile-photo-trigger" type="button" data-action="change-profile-photo" aria-label="Alterar foto de perfil">${image(user.foto_perfil, user.username, user.id_usuario)}<span class="photo-edit-indicator">Alterar foto</span></button>`
+    : image(user.foto_perfil, user.username, user.id_usuario);
+  main.innerHTML = `<header class="profile-header">${profileAvatar}<div class="profile-info"><div class="profile-title"><h1>${escapeHtml(user.username)}</h1>${own ? '<button class="primary-button" data-action="edit-profile">Editar perfil</button><button class="secondary-button" data-view="saved">Salvos</button><button class="subtle-button" data-action="logout">Sair</button>' : `<button class="primary-button" data-follow="${id}">${relation.seguindo ? 'Deixar de seguir' : 'Seguir'}</button><button class="secondary-button" data-message-user="${id}">Mensagem</button>`}</div><div class="profile-stats"><span><strong>${posts.length}</strong> publicações</span><button data-relations="seguidores:${id}"><strong>${followers.length}</strong> seguidores</button><button data-relations="seguindo:${id}"><strong>${following.length}</strong> seguindo</button></div><strong>${escapeHtml(user.nome)}</strong><p>${escapeHtml(user.bio || '')}</p></div></header><div class="profile-grid">${posts.map(post => `<button class="explore-tile" data-open-post="${post.id_post}"><img src="${escapeHtml(post.imagem)}" alt="Publicação" loading="lazy"><span>♡ ${Number(post.quantidade_curtidas)}　◯ ${Number(post.quantidade_comentarios)}</span></button>`).join('')}</div>${posts.length ? '' : '<p class="empty-state">Nenhuma publicação ainda.</p>'}`;
 }
 async function renderSaved(main) {
   const posts = asArray(await api('/posts/salvos')); state.posts = posts; main.className = 'main-content feed-column';
@@ -112,12 +130,12 @@ async function renderSaved(main) {
 }
 async function renderNotifications(main) {
   const notifications = asArray(await api('/social/notificacoes'));
-  main.className = 'main-content notifications-page'; main.innerHTML = `<header class="page-heading"><h1>Notificações</h1><button class="link-button" data-read-all>Marcar todas como lidas</button></header><div class="notification-list">${notifications.map(n => `<article class="notification ${Number(n.lida) ? '' : 'unread'}">${image(n.foto_perfil,n.username)}<p><button class="user-result-name" data-profile="${n.id_ator}"><strong>${escapeHtml(n.username)}</strong></button> ${n.tipo === 'curtida' ? 'curtiu sua publicação.' : n.tipo === 'comentario' ? 'comentou na sua publicação.' : 'começou a seguir você.'}<time>${dateLabel(n.data_criacao)}</time></p>${n.id_post ? `<button class="secondary-button" data-open-post="${n.id_post}">Ver publicação</button>` : ''}<button class="subtle-button" data-read="${n.id_notificacao}">${Number(n.lida) ? 'Lida' : 'Marcar como lida'}</button></article>`).join('') || '<p class="empty-state">Suas notificações aparecerão aqui.</p>'}</div>`;
+  main.className = 'main-content notifications-page'; main.innerHTML = `<header class="page-heading"><h1>Notificações</h1><button class="link-button" data-read-all>Marcar todas como lidas</button></header><div class="notification-list">${notifications.map(n => `<article class="notification ${Number(n.lida) ? '' : 'unread'}">${image(n.foto_perfil,n.username,n.id_ator)}<p><button class="user-result-name" data-profile="${n.id_ator}"><strong>${escapeHtml(n.username)}</strong></button> ${n.tipo === 'curtida' ? 'curtiu sua publicação.' : n.tipo === 'comentario' ? 'comentou na sua publicação.' : 'começou a seguir você.'}<time>${dateLabel(n.data_criacao)}</time></p>${n.id_post ? `<button class="secondary-button" data-open-post="${n.id_post}">Ver publicação</button>` : ''}<button class="subtle-button" data-read="${n.id_notificacao}">${Number(n.lida) ? 'Lida' : 'Marcar como lida'}</button></article>`).join('') || '<p class="empty-state">Suas notificações aparecerão aqui.</p>'}</div>`;
 }
 async function renderMessages(main) {
   const conversations = asArray(await api('/mensagens')); main.className = 'main-content messages-page';
   const selected = state.conversationId;
-  main.innerHTML = `<section class="inbox"><header class="page-heading"><h1>Mensagens</h1></header>${conversations.map(c => `<button class="conversation-row ${Number(c.id_conversa) === Number(selected) ? 'active' : ''}" data-conversation="${c.id_conversa}">${image(c.foto_perfil,c.username)}<span><strong>${escapeHtml(c.username)}</strong><small>${escapeHtml(c.ultima_mensagem || 'Inicie uma conversa')}</small></span>${Number(c.nao_lidas) ? `<i>${Number(c.nao_lidas)}</i>` : ''}</button>`).join('') || '<p class="empty-state">Encontre uma pessoa na Pesquisa para iniciar uma conversa.</p>'}</section><section class="chat-panel" id="chat-panel">${selected ? '<p class="loading">Carregando conversa…</p>' : '<p class="empty-state">Selecione uma conversa para ver as mensagens.</p>'}</section>`;
+  main.innerHTML = `<section class="inbox"><header class="page-heading"><h1>Mensagens</h1></header>${conversations.map(c => `<button class="conversation-row ${Number(c.id_conversa) === Number(selected) ? 'active' : ''}" data-conversation="${c.id_conversa}">${image(c.foto_perfil,c.username,c.id_usuario)}<span><strong>${escapeHtml(c.username)}</strong><small>${escapeHtml(c.ultima_mensagem || 'Inicie uma conversa')}</small></span>${Number(c.nao_lidas) ? `<i>${Number(c.nao_lidas)}</i>` : ''}</button>`).join('') || '<p class="empty-state">Encontre uma pessoa na Pesquisa para iniciar uma conversa.</p>'}</section><section class="chat-panel" id="chat-panel">${selected ? '<p class="loading">Carregando conversa…</p>' : '<p class="empty-state">Selecione uma conversa para ver as mensagens.</p>'}</section>`;
   if (selected) await renderChat(selected);
 }
 async function renderChat(id) {
@@ -143,6 +161,10 @@ document.addEventListener('click', async event => {
     if (button.dataset.view) { event.preventDefault(); state.profileId = null; await navigate(button.dataset.view); }
     else if (button.dataset.action === 'show-signup') $('#signup-dialog').showModal();
     else if (button.dataset.action === 'close-dialog') button.closest('dialog').close();
+    else if (button.dataset.action === 'choose-profile-photo') $('#profile-photo-input').click();
+    else if (button.dataset.action === 'cancel-profile-photo') $('#profile-photo-dialog').close();
+    else if (button.dataset.action === 'change-profile-photo' || button.dataset.action === 'edit-profile') showProfilePhotoDialog();
+    else if (button.dataset.action === 'edit-profile-details') { $('#profile-photo-dialog').close(); await editProfile(); }
     else if (button.dataset.action === 'logout') signOut();
     else if (button.dataset.action === 'forgot') toast('Entre em contato com o suporte para recuperar seu acesso.');
     else if (button.dataset.action === 'create-post') { $('#compose-form').reset(); $('#compose-dialog').showModal(); }
@@ -164,7 +186,6 @@ document.addEventListener('click', async event => {
     else if (button.dataset.story) await openStory(button.dataset.story);
     else if (button.dataset.relations) await showRelations(button.dataset.relations);
     else if (button.dataset.openPost) await openPost(button.dataset.openPost);
-    else if (button.dataset.action === 'edit-profile') await editProfile();
   } catch (error) { toast(error.message); }
 });
 
@@ -207,7 +228,7 @@ async function openPost(id) {
 async function showRelations(descriptor) {
   const [type,id] = descriptor.split(':'); const users = asArray(await api(`/social/usuarios/${id}/${type}`));
   const dialog = document.createElement('dialog'); dialog.className = 'dialog relation-dialog';
-  dialog.innerHTML = `<button class="dialog-close" aria-label="Fechar">×</button><h2>${type === 'seguidores' ? 'Seguidores' : 'Seguindo'}</h2>${users.map(user => `<button class="relation-user" data-user-id="${user.id_usuario}">${image(user.foto_perfil,user.username)}<strong>${escapeHtml(user.username)}</strong></button>`).join('') || '<p class="empty-state">Nenhum perfil nesta lista.</p>'}`;
+  dialog.innerHTML = `<button class="dialog-close" aria-label="Fechar">×</button><h2>${type === 'seguidores' ? 'Seguidores' : 'Seguindo'}</h2>${users.map(user => `<button class="relation-user" data-user-id="${user.id_usuario}">${image(user.foto_perfil,user.username,user.id_usuario)}<strong>${escapeHtml(user.username)}</strong></button>`).join('') || '<p class="empty-state">Nenhum perfil nesta lista.</p>'}`;
   dialog.querySelector('.dialog-close').addEventListener('click', () => dialog.close()); dialog.addEventListener('close', () => dialog.remove()); dialog.querySelectorAll('[data-user-id]').forEach(row => row.addEventListener('click', async () => { dialog.close(); state.profileId = Number(row.dataset.userId); await navigate('profile'); })); document.body.append(dialog); dialog.showModal();
 }
 async function editProfile() {
@@ -217,6 +238,72 @@ async function editProfile() {
   await api(`/usuarios/${state.me.id_usuario}`, { method: 'PUT', body: JSON.stringify({ nome: name, username, bio }) });
   state.me = await api('/usuarios/me'); toast('Perfil atualizado.'); setAvatar($('#nav-avatar'), state.me); setAvatar($('#mobile-avatar'), state.me); await navigate('profile');
 }
+
+function resetProfilePhotoDialog() {
+  if (profilePhotoPreviewUrl) URL.revokeObjectURL(profilePhotoPreviewUrl);
+  profilePhotoPreviewUrl = null;
+  $('#profile-photo-input').value = '';
+  $('#profile-photo-message').textContent = '';
+  $('#profile-photo-submit').disabled = true;
+  const preview = $('#profile-photo-preview');
+  preview.innerHTML = state.me?.foto_perfil
+    ? `<img src="${escapeHtml(state.me.foto_perfil)}" alt="Foto de perfil atual">`
+    : `<span>${escapeHtml(initials())}</span>`;
+}
+
+function showProfilePhotoDialog() {
+  resetProfilePhotoDialog();
+  $('#profile-photo-dialog').showModal();
+}
+
+$('#profile-photo-dialog').addEventListener('close', resetProfilePhotoDialog);
+$('#profile-photo-input').addEventListener('change', event => {
+  const file = event.currentTarget.files?.[0];
+  const message = $('#profile-photo-message');
+  message.textContent = '';
+  if (!file) return;
+
+  const validTypes = ['image/jpeg', 'image/png', 'image/webp'];
+  if (!validTypes.includes(file.type)) {
+    event.currentTarget.value = '';
+    message.textContent = 'Escolha uma imagem JPG, JPEG, PNG ou WEBP.';
+    return;
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    event.currentTarget.value = '';
+    message.textContent = 'A imagem deve ter no máximo 5 MB.';
+    return;
+  }
+
+  if (profilePhotoPreviewUrl) URL.revokeObjectURL(profilePhotoPreviewUrl);
+  profilePhotoPreviewUrl = URL.createObjectURL(file);
+  $('#profile-photo-preview').innerHTML = `<img src="${profilePhotoPreviewUrl}" alt="Prévia da nova foto de perfil">`;
+  $('#profile-photo-submit').disabled = false;
+});
+
+$('#profile-photo-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const submit = $('#profile-photo-submit');
+  const message = $('#profile-photo-message');
+  message.textContent = '';
+  submit.disabled = true;
+  try {
+    const result = await api(`/usuarios/${state.me.id_usuario}/foto-perfil`, {
+      method: 'PUT',
+      body: new FormData(form),
+    });
+    state.me = { ...state.me, foto_perfil: result.foto_perfil };
+    refreshCurrentAvatars();
+    $('#profile-photo-dialog').close();
+    toast('Foto de perfil atualizada.');
+    state.profileId = state.me.id_usuario;
+    await navigate('profile');
+  } catch (error) {
+    message.textContent = error.message;
+    submit.disabled = false;
+  }
+});
 
 async function init() { if (state.token) await enterApp(state.token); }
 init();

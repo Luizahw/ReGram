@@ -11,8 +11,10 @@ const messagesRoutes = require('./routes/messagesRoutes');
 const app = express();
 const PORT = Number(process.env.PORT) || 3300;
 const frontendPublicPath = path.join(__dirname, '..', 'frontend', 'public');
+const profileUploadsPath = path.join(__dirname, 'uploads', 'perfis');
 
 app.use(express.json());
+app.use('/uploads/perfis', express.static(profileUploadsPath, { dotfiles: 'deny', index: false }));
 app.use(express.static(frontendPublicPath, { index: false }));
 app.use('/api/usuarios', usuariosRoutes);
 app.use('/api/posts', postsRoutes);

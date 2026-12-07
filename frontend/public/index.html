@@ -63,6 +63,21 @@
     </dialog>
     <dialog id="compose-dialog" class="dialog"><button class="dialog-close" type="button" data-action="close-dialog" aria-label="Fechar">×</button><h2 id="compose-title">Nova publicação</h2><form id="compose-form" class="form-stack"><input name="imagem" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required><textarea name="legenda" maxlength="2200" placeholder="Escreva uma legenda..."></textarea><button class="primary-button" type="submit">Compartilhar</button><p class="form-message" id="compose-message" role="status"></p></form></dialog>
     <dialog id="story-dialog" class="dialog"><button class="dialog-close" type="button" data-action="close-dialog" aria-label="Fechar">×</button><h2>Novo story</h2><form id="story-form" class="form-stack"><input name="imagem" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required><button class="primary-button" type="submit">Publicar por 24 horas</button><p class="form-message" id="story-message" role="status"></p></form></dialog>
+    <dialog id="profile-photo-dialog" class="dialog photo-dialog" aria-labelledby="profile-photo-title">
+      <button class="dialog-close" type="button" data-action="close-dialog" aria-label="Fechar">×</button>
+      <h2 id="profile-photo-title">Atualizar foto do perfil</h2>
+      <form id="profile-photo-form" class="form-stack">
+        <div id="profile-photo-preview" class="photo-preview" aria-label="Prévia da foto de perfil"></div>
+        <input id="profile-photo-input" name="foto_perfil" type="file" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" hidden>
+        <button class="secondary-button" type="button" data-action="choose-profile-photo">Escolher foto</button>
+        <p id="profile-photo-message" class="form-message" role="status"></p>
+        <div class="photo-dialog-actions">
+          <button class="secondary-button" type="button" data-action="cancel-profile-photo">Cancelar</button>
+          <button id="profile-photo-submit" class="primary-button" type="submit" disabled>Salvar foto</button>
+        </div>
+      </form>
+      <button class="link-button photo-details-link" type="button" data-action="edit-profile-details">Editar nome, usuário e bio</button>
+    </dialog>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>
   </body>
 </html>

@@ -4,12 +4,24 @@ const {
   loginUsuario,
   obterPerfil,
   atualizarPerfil,
+  atualizarFotoPerfil,
   buscarUsuarios,
 } = require('../controllers/usuariosController');
 const authMiddleware = require('../middlewares/authMiddleware');
+const { handleProfilePhotoUpload } = require('../middlewares/profilePhotoUploadMiddleware');
 const { pool } = require('../config/database');
 
 const router = express.Router();
+
+function requireProfileOwner(req, res, next) {
+  if (!/^\d+$/.test(req.params.id)) {
+    return res.status(400).json({ mensagem: 'ID de usuário inválido.' });
+  }
+  if (Number(req.usuario.id_usuario) !== Number(req.params.id)) {
+    return res.status(403).json({ mensagem: 'Você só pode alterar a foto do próprio perfil.' });
+  }
+  return next();
+}
 
 router.post('/cadastro', cadastrarUsuario);
 router.post('/login', loginUsuario);
@@ -31,6 +43,7 @@ router.get('/me', authMiddleware, async (req, res) => {
     return rows.length ? res.json(rows[0]) : res.status(404).json({ mensagem: 'Usuário não encontrado.' });
   } catch (error) { return res.status(500).json({ mensagem: 'Não foi possível carregar o perfil.' }); }
 });
+router.put('/:id/foto-perfil', authMiddleware, requireProfileOwner, handleProfilePhotoUpload, atualizarFotoPerfil);
 router.get('/:id', obterPerfil);
 router.put('/:id', authMiddleware, atualizarPerfil);
 

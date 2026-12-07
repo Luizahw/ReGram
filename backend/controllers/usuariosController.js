@@ -1,6 +1,9 @@
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const fs = require('fs/promises');
+const path = require('path');
 const { pool } = require('../config/database');
+const { uploadDir } = require('../middlewares/profilePhotoUploadMiddleware');
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const SENHA_MINIMA = 6;
@@ -234,6 +237,55 @@ async function atualizarPerfil(req, res) {
   }
 }
 
+async function atualizarFotoPerfil(req, res) {
+  const usuarioId = parseUsuarioId(req.params.id);
+  if (!usuarioId) {
+    if (req.file) await fs.unlink(req.file.path).catch(() => {});
+    return res.status(400).json({ mensagem: 'ID de usuário inválido.' });
+  }
+
+  if (Number(req.usuario.id_usuario) !== usuarioId) {
+    if (req.file) await fs.unlink(req.file.path).catch(() => {});
+    return res.status(403).json({ mensagem: 'Você só pode alterar a foto do próprio perfil.' });
+  }
+
+  if (!req.file) {
+    return res.status(400).json({ mensagem: 'Selecione uma imagem de perfil.' });
+  }
+
+  const fotoPerfil = `/uploads/perfis/${req.file.filename}`;
+
+  try {
+    const [usuarios] = await pool.execute(
+      'SELECT foto_perfil FROM usuarios WHERE id_usuario = ? LIMIT 1',
+      [usuarioId],
+    );
+
+    if (usuarios.length === 0) {
+      await fs.unlink(req.file.path).catch(() => {});
+      return res.status(404).json({ mensagem: 'Usuário não encontrado.' });
+    }
+
+    const fotoAnterior = usuarios[0].foto_perfil;
+    await pool.execute(
+      'UPDATE usuarios SET foto_perfil = ? WHERE id_usuario = ?',
+      [fotoPerfil, usuarioId],
+    );
+
+    if (typeof fotoAnterior === 'string' && fotoAnterior.startsWith('/uploads/perfis/')) {
+      const nomeAnterior = path.basename(fotoAnterior);
+      const caminhoAnterior = path.join(uploadDir, nomeAnterior);
+      await fs.unlink(caminhoAnterior).catch(() => {});
+    }
+
+    return res.status(200).json({ foto_perfil: fotoPerfil });
+  } catch (error) {
+    await fs.unlink(req.file.path).catch(() => {});
+    console.error('Erro ao salvar foto de perfil:', error.message);
+    return res.status(500).json({ mensagem: 'Não foi possível atualizar a foto de perfil.' });
+  }
+}
+
 async function buscarUsuarios(req, res) {
   const busca = typeof req.query.busca === 'string' ? req.query.busca.trim() : '';
 
@@ -264,5 +316,6 @@ module.exports = {
   loginUsuario,
   obterPerfil,
   atualizarPerfil,
+  atualizarFotoPerfil,
   buscarUsuarios,
 };
